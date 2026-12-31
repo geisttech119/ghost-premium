@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghost Premium — accès privé</title>
+<meta name="description" content="Ghost Premium : un assistant WhatsApp privé, activé par paiement ou code d'équipe. Lien de connexion personnel, valable 24 heures.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23c9a227' fill-rule='evenodd' d='M4.8%2021V9.8a7.2%207.3%200%200%201%2014.4%200V21l-2.4-2.2-2.4%202.2-2.4-2.2-2.4%202.2-2.4-2.2zM9%2010.2a1.3%201.6%200%201%200%20.01%200zM15%2010.2a1.3%201.6%200%201%200%20.01%200z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#121014; --panel:#19171c; --panel2:#1f1c22; --ink:#f3efe6; --mut:#9c9690; --line:#2d2a30;
+  --acc:#c9a227; --acc-ink:#1a1300; --acc-soft:#2a2316; --ok:#4bab84; --ok-soft:#163026; --err:#e2675c;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme:light){
+  :root{--bg:#f4f1ea; --panel:#ffffff; --panel2:#efe9db; --ink:#191611; --mut:#6b6358; --line:#e1dac9;
+  --acc:#9c7a12; --acc-ink:#ffffff; --acc-soft:#f1e6c4; --ok:#1f7a55; --ok-soft:#dcf0e6; --err:#b23b31}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,.num{font-family:"Fraunces",Georgia,serif}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{display:flex;align-items:center;justify-content:space-between;padding:26px 0}
+.brand{display:inline-flex;align-items:center;gap:10px;font-family:"Fraunces",serif;font-weight:600;font-size:20px;letter-spacing:-.01em;text-decoration:none}
+.brand .ic{width:24px;height:24px;color:var(--acc)}
+.tag{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+
+main{display:grid;grid-template-columns:260px 1fr;gap:48px;padding:16px 0 80px;align-items:start}
+.rail{position:sticky;top:26px}
+.rail h1{font-size:28px;font-weight:600;line-height:1.15;margin:0 0 10px;max-width:11ch}
+.rail p{color:var(--mut);font-size:14.5px;margin:0 0 30px;max-width:30ch}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.steps li{display:flex;gap:14px;padding:0 0 28px;position:relative}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:15px;top:32px;bottom:0;width:1px;background:var(--line)}
+.steps .num{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--mut);background:var(--panel)}
+.steps li.active .num{border-color:var(--acc);color:var(--acc-ink);background:var(--acc)}
+.steps li.done .num{border-color:var(--ok);color:#fff;background:var(--ok)}
+.steps b{display:block;font-size:14.5px;font-weight:700}
+.steps span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:34px;max-width:480px}
+.card h2{font-size:22px;font-weight:600;margin:0 0 8px}
+.card .sub{color:var(--mut);font-size:14.5px;margin:0 0 26px}
+.tabs{display:flex;gap:6px;background:var(--panel2);padding:4px;border-radius:9px;margin-bottom:22px}
+.tabs button{flex:1;padding:9px 0;border:0;background:transparent;border-radius:7px;font:600 13.5px "Public Sans",sans-serif;color:var(--mut);cursor:pointer}
+.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+label{display:block;font-weight:700;font-size:13.5px;margin-bottom:8px}
+.hint{font-size:12.5px;color:var(--mut);margin:9px 0 0}
+.row{display:flex;gap:10px}
+input{flex:1;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:500 15.5px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.02em}
+input::placeholder{color:var(--mut);opacity:.65}
+input:focus{outline:2px solid var(--acc);outline-offset:1px}
+button.go{font:700 14.5px "Public Sans",sans-serif;padding:13px 20px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);cursor:pointer;white-space:nowrap;transition:filter .2s}
+button.go:hover{filter:brightness(1.1)}
+button.go:disabled{opacity:.5;cursor:progress}
+button.ghost{font:700 13.5px "Public Sans",sans-serif;padding:12px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.err{color:var(--err);font-size:13.5px;font-weight:600;margin:14px 0 0;min-height:1.3em}
+.status{font-size:14px;color:var(--mut);margin:4px 0 14px}
+.bar{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.bar i{display:block;width:40%;height:100%;background:var(--acc);border-radius:2px;animation:slide 1.3s infinite var(--ease)}
+@keyframes slide{0%{transform:translateX(-120%)}100%{transform:translateX(330%)}}
+.linkbox{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:600 13.5px "IBM Plex Mono",monospace;word-break:break-all}
+.code{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.code span{font:600 28px/1 "IBM Plex Mono",monospace;width:40px;padding:11px 0;text-align:center;border:1px solid var(--line);border-radius:7px;background:var(--panel2)}
+.code span.sep{width:12px;border:0;background:none;padding:11px 0;color:var(--mut)}
+ol.mini{margin:14px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}ol.mini li{margin:3px 0}
+.ok{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.ok svg{width:30px;height:30px;flex:none}
+.ok circle{fill:var(--ok-soft);stroke:none}
+.ok path{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ok b{font-size:16.5px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);font-size:13px}
+.ic{width:1.1em;height:1.1em;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:820px){main{grid-template-columns:1fr;gap:28px}.rail{position:static}.rail p{max-width:none}.steps{flex-direction:row;gap:6px}.steps li{flex-direction:column;align-items:flex-start;padding:0;flex:1}.steps li:not(:last-child)::before{left:auto;right:-10%;top:15px;width:20%;height:1px}.steps b,.steps span{display:none}.card{max-width:none;padding:26px}}
+@media (max-width:420px){.row{flex-direction:column}button.go{width:100%}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-ghost" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4.8 21V9.8a7.2 7.3 0 0 1 14.4 0V21l-2.4-2.2-2.4 2.2-2.4-2.2-2.4 2.2-2.4-2.2zM9 10.2a1.3 1.6 0 1 0 .01 0zM15 10.2a1.3 1.6 0 1 0 .01 0z"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M19 4l2 2"/></symbol>
+<symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 18v-3M9 18v-6M14 18v-9M19 18V5"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6-6M8 13l-2 2a4 4 0 0 0 6 6l2-2M16 11l2-2a4 4 0 0 0-6-6l-2 2"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4 10-11"/></symbol>
+</defs></svg>
+<div class="wrap">
+  <header>
+    <span class="brand"><svg class="ic" style="width:24px;height:24px"><use href="#i-ghost"/></svg>Ghost Premium</span>
+    <span class="tag">Accès privé</span>
+  </header>
+
+  <main>
+    <div class="rail">
+      <h1>Ton accès, en trois étapes.</h1>
+      <p>Chaque lien est personnel et expire après 24 heures.</p>
+      <ol class="steps" id="rail">
+        <li data-s="pay"><span class="num">1</span><div><b>Accès</b><span>Paiement ou code d'équipe</span></div></li>
+        <li data-s="pluton"><span class="num">2</span><div><b>Numéro Pluton</b><span>Associé à ton lien</span></div></li>
+        <li data-s="connect"><span class="num">3</span><div><b>Connexion</b><span>Ton numéro WhatsApp</span></div></li>
+      </ol>
+    </div>
+
+    <div class="card" id="card"></div>
+  </main>
+
+  <footer>Ghost Premium. Conçu par G-SOCIETY.</footer>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var card=$('#card'), rail=$('#rail');
+  var state={token:(new URLSearchParams(location.search)).get('token')||'', step:'pay', poll:null};
+  var saved=(function(){try{return JSON.parse(localStorage.getItem('ghostp')||'null')}catch(e){return null}})();
+
+  function api(path,body){
+    var opt=body!==undefined?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{};
+    return fetch(path,opt).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+      .catch(function(){return{ok:false,d:{error:'Connexion au service impossible. Réessaie dans un instant.'}}});
+  }
+  function setUrl(token){var u=new URL(location.href);if(token)u.searchParams.set('token',token);history.replaceState(null,'',u)}
+  function activate(step){
+    state.step=step;
+    rail.querySelectorAll('li').forEach(function(li){
+      var s=li.getAttribute('data-s'), order=['pay','pluton','connect'];
+      li.classList.toggle('active', s===step);
+      li.classList.toggle('done', order.indexOf(s)<order.indexOf(step));
+    });
+    render();
+  }
+
+  function render(){
+    clearInterval(state.poll);
+    if(state.step==='pay') return renderPay();
+    if(state.step==='pluton') return renderPluton();
+    if(state.step==='connect') return renderConnect();
+  }
+
+  function renderPay(){
+    card.innerHTML=
+      '<h2>Débloquer l\'accès</h2><p class="sub">500 FCFA via mobile money, ou un code d\'équipe.</p>'
+      +'<div class="tabs"><button class="on" id="tPay"><svg class="ic"><use href="#i-card"/></svg> Payer</button><button id="tCode"><svg class="ic"><use href="#i-key"/></svg> Code d\'équipe</button></div>'
+      +'<div id="pane"></div><p class="err" id="e" role="alert"></p>';
+    var pane=$('#pane');
+    function paneP(){pane.innerHTML='<label for="ph">Numéro pour le paiement</label><div class="row"><input id="ph" type="tel" inputmode="numeric" placeholder="22790000000"><button class="go" id="goP">Payer</button></div><p class="hint">Indicatif du pays, sans + ni espaces. SasPay choisit le moyen de paiement disponible chez toi.</p>';
+      $('#goP').onclick=function(){
+        $('#e').textContent='';var digits=$('#ph').value.replace(/\D/g,'');
+        if(digits.length<8){$('#e').textContent='Numéro invalide.';return}
+        $('#goP').disabled=true;pane.insertAdjacentHTML('beforeend','<div class="bar" id="b"><i></i></div><p class="status" id="st">Démarrage du paiement…</p>');
+        api('/api/pay',{phone:digits}).then(function(r){
+          if(!r.ok){$('#e').textContent=r.d.error||'Erreur.';$('#goP').disabled=false;var b=$('#b');if(b)b.remove();return}
+          state.token=r.d.token;setUrl(state.token);
+          $('#st').textContent=r.d.instructions||'Valide le paiement sur ton téléphone.';
+          state.poll=setInterval(function(){
+            api('/api/pay/status?token='+encodeURIComponent(state.token)).then(function(rr){
+              if(rr.ok&&rr.d.paid){clearInterval(state.poll);activate('pluton')}
+            });
+          },3000);
+        });
+      };
+    }
+    function paneC(){pane.innerHTML='<label for="cd">Code d\'équipe</label><div class="row"><input id="cd" type="text" autocapitalize="characters" placeholder="CODE-XXXX"><button class="go" id="goC">Valider</button></div>';
+      $('#goC').onclick=function(){
+        $('#e').textContent='';var code=$('#cd').value.trim();
+        if(!code){$('#e').textContent='Entre un code.';return}
+        $('#goC').disabled=true;
+        api('/api/code',{code:code}).then(function(r){
+          $('#goC').disabled=false;
+          if(!r.ok){$('#e').textContent=r.d.error||'Code invalide.';return}
+          state.token=r.d.token;setUrl(state.token);activate('pluton');
+        });
+      };
+    }
+    $('#tPay').onclick=function(){$('#tPay').classList.add('on');$('#tCode').classList.remove('on');paneP()};
+    $('#tCode').onclick=function(){$('#tCode').classList.add('on');$('#tPay').classList.remove('on');paneC()};
+    paneP();
+  }
+
+  function renderPluton(){
+    card.innerHTML=
+      '<h2>Numéro Pluton</h2><p class="sub">Ce numéro reste propre à ton lien de connexion.</p>'
+      +'<label for="np">Numéro Pluton</label><div class="row"><input id="np" type="tel" inputmode="numeric" placeholder="227xxxxxxxx"><button class="go" id="goN"><svg class="ic"><use href="#i-signal"/></svg>Valider</button></div>'
+      +'<p class="hint">Indicatif inclus, sans + ni espaces.</p><p class="err" id="e" role="alert"></p>';
+    $('#goN').onclick=function(){
+      $('#e').textContent='';var digits=$('#np').value.replace(/\D/g,'');
+      if(digits.length<8){$('#e').textContent='Numéro invalide.';return}
+      $('#goN').disabled=true;
+      api('/api/pluton',{token:state.token,number:digits}).then(function(r){
+        $('#goN').disabled=false;
+        if(!r.ok){$('#e').textContent=r.d.error||'Erreur.';return}
+        activate('connect');
+      });
+    };
+  }
+
+  function renderConnect(){
+    var link=location.origin+'/join?token='+encodeURIComponent(state.token);
+    card.innerHTML=
+      '<h2>Ton lien de connexion</h2><p class="sub">Valable 24 heures. Copie-le ou connecte ton numéro ici.</p>'
+      +'<div class="linkbox"><span id="lk" style="flex:1;overflow:hidden;text-overflow:ellipsis">'+link+'</span><button class="ghost" id="cp"><svg class="ic"><use href="#i-copy"/></svg></button></div>'
+      +'<div style="margin-top:26px" id="formArea"><label for="n">Numéro WhatsApp à connecter</label><div class="row"><input id="n" type="tel" inputmode="numeric" placeholder="22790000000"><button class="go" id="go"><svg class="ic"><use href="#i-link"/></svg>Connecter</button></div><p class="hint">Indicatif du pays, sans + ni espaces.</p></div>'
+      +'<div id="state" aria-live="polite"></div><p class="err" id="e" role="alert"></p>';
+    $('#cp').onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(function(){$('#cp').innerHTML='<svg class="ic"><use href="#i-check"/></svg>'}).catch(function(){})};
+    function setErr(t){$('#e').textContent=t||''}
+    function busy(t){$('#state').innerHTML='<div class="bar"><i></i></div><p class="status">'+t+'</p>'}
+    function resetForm(){clearInterval(state.poll);$('#state').innerHTML='';$('#formArea').style.display='block';$('#go').disabled=false}
+    function showCode(code){
+      var html='',i=0;code.split('').forEach(function(c){if(c==='-'){html+='<span class="sep">-</span>'}else{html+='<span>'+c+'</span>';i++}});
+      $('#state').innerHTML='<p class="status">Ton code de liaison</p><div class="code">'+html+'</div>'
+        +'<ol class="mini"><li>Ouvre WhatsApp sur ton téléphone.</li><li>Appareils connectés, puis Connecter un appareil.</li><li>Choisis Associer avec le numéro et saisis le code.</li></ol>';
+    }
+    function showConnected(){
+      $('#formArea').style.display='none';
+      $('#state').innerHTML='<div class="ok"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15"/><path d="M8 15.5l4.5 4.5L22 10"/></svg><b>Ghost est connecté.</b></div>'
+        +'<p class="hint">Écris !menu dans n\'importe quelle discussion pour voir les commandes.</p>'
+        +'<div class="actions"><button class="ghost" id="u">Me déconnecter</button></div>';
+      $('#u').onclick=unlink;
+    }
+    function watch(id){
+      clearInterval(state.poll);var t0=Date.now();
+      function tick(){
+        api('/api/status?id='+encodeURIComponent(id)).then(function(r){
+          var d=r.d||{};
+          if(d.status==='starting'||d.status==='reconnecting'){$('#formArea').style.display='none';busy('Préparation de ta session, jusqu\'à une minute.')}
+          else if(d.status==='waiting_code'){$('#formArea').style.display='none';if($('#state').getAttribute('data-code')!==d.code){$('#state').setAttribute('data-code',d.code);showCode(d.code)}}
+          else if(d.status==='connected'){clearInterval(state.poll);showConnected()}
+          else if(d.status==='error'){clearInterval(state.poll);localStorage.removeItem('ghostp');resetForm();setErr(d.error||'Une erreur est survenue.')}
+          else if(d.status==='none'){clearInterval(state.poll);localStorage.removeItem('ghostp');resetForm()}
+          if(Date.now()-t0>600000){clearInterval(state.poll);resetForm();setErr('Délai dépassé. Recommence.')}
+        });
+      }
+      tick();state.poll=setInterval(tick,3000);
+    }
+    function unlink(){var s=saved;if(!s)return;$('#u').disabled=true;api('/api/unlink',s).then(function(r){if(r.ok){localStorage.removeItem('ghostp');$('#state').removeAttribute('data-code');resetForm()}else{$('#u').disabled=false;setErr(r.d.error)}})}
+    $('#go').onclick=function(){
+      setErr('');var digits=$('#n').value.replace(/\D/g,'');
+      if(digits.length<8||digits.length>15){setErr('Numéro invalide : indicatif, sans + ni espaces.');return}
+      $('#go').disabled=true;busy('Envoi de la demande.');$('#formArea').style.display='none';
+      api('/api/link',{number:digits,token:state.token}).then(function(r){
+        if(!r.ok){resetForm();setErr(r.d.error||'Erreur.');return}
+        saved={id:r.d.id,key:r.d.key};localStorage.setItem('ghostp',JSON.stringify(saved));watch(r.d.id);
+      });
+    };
+    if(saved) watch(saved.id);
+  }
+
+  // Démarrage : reprendre une session de lien existante si le token est valide.
+  if(state.token){
+    api('/api/session?token='+encodeURIComponent(state.token)).then(function(r){
+      if(r.ok&&r.d.valid&&r.d.paid&&r.d.hasPluton) activate('connect');
+      else if(r.ok&&r.d.valid&&r.d.paid) activate('pluton');
+      else { state.token=''; setUrl(''); activate('pay'); }
+    });
+  } else activate('pay');
+})();
+</script>
+</body>
+</html>
